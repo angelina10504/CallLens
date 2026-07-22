@@ -1,0 +1,8 @@
+<resources>
+    <!--
+      All real theming happens in Compose (ui/theme/Theme.kt). This XML theme only
+      controls the window before Compose draws its first frame, so it just needs to
+      be a plain no-action-bar platform theme.
+    -->
+    <style name="Theme.CallTrack" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

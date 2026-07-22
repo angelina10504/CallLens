@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WHAT THIS FILE DOES
+  ===================
+  Declares the app to Android: its permissions, its Application class, and its one
+  Activity.
+
+  ON THE RESTRICTED PERMISSIONS BELOW
+  (note: a run of two hyphens is illegal inside an XML comment, hence the '=' rules)
+  ===================================
+  READ_CALL_LOG is in Google Play's restricted-permissions list. A Play Store listing
+  would need a declared exception; this app is distributed as an internally signed APK,
+  so that policy does not apply. The runtime grant is still mandatory — see
+  ui/permissions/PermissionGate.kt.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The core of the product: lets CallLogReader query CallLog.Calls. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
+    <!--
+      Real-time call detection (CallStateMonitor) and the SIM subscription id on
+      dual-SIM handsets. The app degrades gracefully without it: the 15-minute
+      worker still captures everything.
+    -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Firestore sync. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+      Lets the Settings screen show the "stop battery-optimising me" dialog directly.
+      Google rejects Play Store apps for this; irrelevant for internal distribution, but
+      if that ever changes, drop this and use ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+      instead (see SettingsScreen.batteryOptimizationIntent).
+    -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+
+    <!--
+      Android 11+ hides other installed apps unless you declare what you need to see.
+      Without this, the "call back" button on the unreturned list cannot find a dialer
+      and silently does nothing.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".CallTrackApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CallTrack">
+
+        <!--
+          allowBackup is false on purpose: the database holds call metadata for real
+          people, and cloud backup would copy it off the device outside your control.
+          TODO: Confirm this matches company policy before rollout.
+        -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.CallTrack">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          TODO: If you add a foreground service for always-on call detection (see the
+          note in CallStateMonitor), declare it here with
+          android:foregroundServiceType="phoneCall" and add the matching
+          FOREGROUND_SERVICE / FOREGROUND_SERVICE_PHONE_CALL permissions above.
+        -->
+
+    </application>
+
+</manifest>

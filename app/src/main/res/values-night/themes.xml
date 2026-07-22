@@ -1,0 +1,4 @@
+<resources>
+    <!-- Dark-mode counterpart of the pre-Compose window theme. -->
+    <style name="Theme.CallTrack" parent="android:Theme.Material.NoActionBar" />
+</resources>
