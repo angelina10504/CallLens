@@ -23,6 +23,11 @@ class CallTrackApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // Marks "now" as the start of the audit period, but only the very first time the
+        // app ever runs. Everything already in the call log at this instant predates the
+        // tool and is deliberately ignored — see SettingsStore.captureFromTimestamp.
+        ServiceLocator.settingsStore(this).initialiseCaptureStartIfUnset()
+
         // Idempotent (ExistingPeriodicWorkPolicy.KEEP), so calling it on every process
         // start is correct and cheap — it re-asserts the schedule after a reboot or a
         // force-stop without disturbing an already-running job.

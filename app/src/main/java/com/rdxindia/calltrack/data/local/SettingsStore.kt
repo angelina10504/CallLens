@@ -60,6 +60,35 @@ class SettingsStore(context: Context) {
         _staffId.value = cleaned
     }
 
+    /**
+     * Epoch millis before which call-log entries are ignored entirely.
+     *
+     * Set once, on first launch, to "now". Everything already in the phone's call log at
+     * that moment is history that predates the tool, and hoovering up months of a staff
+     * member's personal calls is both unwanted and a privacy problem — the audit should
+     * only cover the period the office is actually monitoring.
+     *
+     * CallRepository floors its incremental-read watermark at this value, so no earlier
+     * call can ever enter the database, let alone the server.
+     */
+    var captureFromTimestamp: Long
+        get() = prefs.getLong(KEY_CAPTURE_FROM, 0L)
+        set(value) {
+            prefs.edit().putLong(KEY_CAPTURE_FROM, value).apply()
+        }
+
+    /**
+     * Stamps the capture start on first launch and never touches it again.
+     *
+     * Idempotent, so CallTrackApplication can call it on every process start. Clearing
+     * the app's data resets it — which is the supported way to "start fresh".
+     */
+    fun initialiseCaptureStartIfUnset(now: Long = System.currentTimeMillis()) {
+        if (prefs.getLong(KEY_CAPTURE_FROM, 0L) == 0L) {
+            captureFromTimestamp = now
+        }
+    }
+
     /** Epoch millis of the last sync that reached the backend, 0 if it never has. */
     var lastSyncAt: Long
         get() = prefs.getLong(KEY_LAST_SYNC_AT, 0L)
@@ -73,5 +102,6 @@ class SettingsStore(context: Context) {
         private const val PREFS_NAME = "calltrack_settings"
         private const val KEY_STAFF_ID = "staff_id"
         private const val KEY_LAST_SYNC_AT = "last_sync_at"
+        private const val KEY_CAPTURE_FROM = "capture_from_timestamp"
     }
 }

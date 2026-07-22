@@ -1,0 +1,185 @@
+/* style.css — CallTrack admin. Plain CSS, no build step, no CDN. */
+
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #1a1d21;
+  --muted: #6b7280;
+  --line: #e3e6ea;
+  --accent: #1565c0;
+  --bad: #c62828;
+  --good: #2e7d32;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.brand { font-weight: 700; font-size: 17px; }
+.brand span { color: var(--muted); font-weight: 400; }
+
+.topbar nav { display: flex; gap: 18px; }
+.topbar nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+.topbar nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+.topbar .user { margin-left: auto; color: var(--muted); font-size: 13px; }
+.topbar .user a { color: var(--accent); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+
+/* ---------------------------------------------------------------- filters */
+
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+.filters input, .filters select {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--card);
+}
+button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+
+/* ------------------------------------------------------------------ tiles */
+
+.tiles { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+.tile {
+  flex: 1 1 160px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+.tile-value { font-size: 28px; font-weight: 700; }
+.tile-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tile-bad  .tile-value { color: var(--bad); }
+.tile-good .tile-value { color: var(--good); }
+
+/* ------------------------------------------------------------------ table */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #fafbfc; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+.cell-bad  { color: var(--bad);  font-weight: 600; }
+.cell-good { color: var(--good); font-weight: 600; }
+.muted-text { color: var(--muted); }
+.empty { padding: 24px; text-align: center; color: var(--muted); }
+.count { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+a { color: var(--accent); }
+
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill.bad   { background: #fdecea; color: var(--bad); }
+.pill.good  { background: #e8f5e9; color: var(--good); }
+.pill.muted { background: #eef0f3; color: var(--muted); }
+
+/* ------------------------------------------------------------------ login */
+
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.login-card label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+.login-card input {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+}
+.error {
+  background: #fdecea;
+  color: var(--bad);
+  padding: 9px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.foot {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Tables scroll rather than breaking the page on a phone. */
+@media (max-width: 700px) {
+  main { padding: 16px; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a;
+    --card: #1c2024;
+    --ink: #e8eaed;
+    --muted: #9aa3ad;
+    --line: #2c3238;
+    --accent: #7db3f0;
+    --bad: #ef5350;
+    --good: #66bb6a;
+  }
+  th { background: #21262b; }
+  .pill.bad   { background: #3a1f1f; }
+  .pill.good  { background: #1e3320; }
+  .pill.muted { background: #262b30; }
+  .error      { background: #3a1f1f; }
+}

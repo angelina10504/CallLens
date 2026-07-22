@@ -89,7 +89,13 @@ class CallRepository(
 
         // The watermark: newest call we already know about. Reading only past it turns
         // a multi-second full-history scan into a few-millisecond one.
-        val since = dao.latestTimestamp() ?: 0L
+        //
+        // Floored at captureFromTimestamp (set on first launch) so the app NEVER imports
+        // calls that predate its installation. Without this floor, an empty database
+        // means "read everything", which on a real handset means months of a staff
+        // member's personal call history — unwanted, and not what the office is auditing.
+        val watermark = dao.latestTimestamp() ?: 0L
+        val since = maxOf(watermark, settingsStore.captureFromTimestamp)
 
         val newRecords = callLogReader.readCalls(
             sinceTimestamp = since,
