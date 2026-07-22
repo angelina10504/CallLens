@@ -1,185 +1,436 @@
-/* style.css — CallTrack admin. Plain CSS, no build step, no CDN. */
+/* ==========================================================================
+   CallTrack admin — stylesheet
+   Plain CSS. No build step, no CDN, no framework.
+
+   Design intent: this is a tool someone scans for one number — how many calls
+   are still unreturned. Everything else is supporting context, so the palette
+   stays quiet and only the "open" state is allowed to be loud.
+   ========================================================================== */
 
 :root {
-  --bg: #f5f6f8;
-  --card: #ffffff;
-  --ink: #1a1d21;
-  --muted: #6b7280;
-  --line: #e3e6ea;
-  --accent: #1565c0;
-  --bad: #c62828;
-  --good: #2e7d32;
+  /* Neutrals: a slightly cool grey ramp, so the accent reads as deliberate. */
+  --bg:        #f7f8fa;
+  --surface:   #ffffff;
+  --surface-2: #fbfcfd;
+  --line:      #e5e8ec;
+  --line-soft: #eef1f4;
+
+  --ink:       #11161c;
+  --ink-2:     #46505b;
+  --muted:     #7b8794;
+
+  --accent:    #2563eb;
+  --accent-sn: #eff4ff;   /* accent, very soft — backgrounds only */
+
+  --bad:       #d92d20;
+  --bad-sn:    #fef3f2;
+  --good:      #067647;
+  --good-sn:   #ecfdf3;
+
+  --radius:    10px;
+  --radius-sm: 7px;
+
+  /* Two-layer shadows read as depth rather than a grey blur. */
+  --shadow:    0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg: 0 4px 8px -2px rgba(16,24,40,.08), 0 2px 4px -2px rgba(16,24,40,.04);
 }
 
 * { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------------------------------------------------------------- top bar */
+/* Numbers line up in columns only if the digits are tabular. Without this,
+   a column of counts visibly wobbles as the values change. */
+.tile-value, td.num, .count strong { font-variant-numeric: tabular-nums; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Visible keyboard focus everywhere — this is an admin tool, people tab through it. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ top bar */
 
 .topbar {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: var(--card);
+  gap: 28px;
+  padding: 0 28px;
+  height: 58px;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
-.brand { font-weight: 700; font-size: 17px; }
-.brand span { color: var(--muted); font-weight: 400; }
-
-.topbar nav { display: flex; gap: 18px; }
-.topbar nav a {
+.brand {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand span {
   color: var(--muted);
-  text-decoration: none;
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
+  font-weight: 450;
+  /* A hairline divider reads cleaner than a slash or a bullet. */
+  border-left: 1px solid var(--line);
+  margin-left: 9px;
+  padding-left: 9px;
 }
-.topbar nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
-.topbar .user { margin-left: auto; color: var(--muted); font-size: 13px; }
-.topbar .user a { color: var(--accent); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 24px; }
-h1 { font-size: 22px; margin: 0 0 16px; }
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav a {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.topbar nav a:hover { background: var(--line-soft); text-decoration: none; }
+.topbar nav a.active { color: var(--accent); background: var(--accent-sn); }
 
-/* ---------------------------------------------------------------- filters */
+.topbar .user {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+main { max-width: 1160px; margin: 0 auto; padding: 30px 28px 8px; }
+
+h1 {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+}
+
+/* ------------------------------------------------------------------ filters */
 
 .filters {
   display: flex;
   gap: 12px;
   align-items: flex-end;
   flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-.filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
-.filters input, .filters select {
-  padding: 7px 9px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 14px;
-  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.filters input,
+.filters select {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  min-height: 38px;
+}
+.filters input:hover, .filters select:hover { border-color: #d3d8de; }
+
 button {
-  padding: 8px 16px;
+  padding: 9px 18px;
+  min-height: 38px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: #fff;
   font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
+  transition: background .12s ease;
 }
-button:hover { filter: brightness(1.08); }
+button:hover  { background: #1d4ed8; }
+button:active { background: #1a43bf; }
 
-/* ------------------------------------------------------------------ tiles */
+/* -------------------------------------------------------------------- tiles */
 
-.tiles { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
 .tile {
-  flex: 1 1 160px;
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: var(--radius);
+  padding: 17px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
 }
-.tile-value { font-size: 28px; font-weight: 700; }
-.tile-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* A 3px rail carries the status colour without tinting the whole card —
+   keeps four tiles side by side from turning into a traffic light. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: transparent;
+}
+.tile-bad::before  { background: var(--bad); }
+.tile-good::before { background: var(--good); }
+
+.tile-value {
+  font-size: 31px;
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.tile-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 5px;
+}
 .tile-bad  .tile-value { color: var(--bad); }
 .tile-good .tile-value { color: var(--good); }
 
-/* ------------------------------------------------------------------ table */
+/* -------------------------------------------------------------------- table */
 
 table {
   width: 100%;
-  border-collapse: collapse;
-  background: var(--card);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: var(--shadow);
+  font-size: 14px;
 }
-th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
-th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #fafbfc; }
-tr:last-child td { border-bottom: 0; }
+
+/* NOTE: no `position: sticky` here. The table uses `overflow: hidden` to clip its
+   rounded corners, and that makes the table its own scroll container — a sticky
+   thead then pins itself inside that box, leaving a blank band and hiding the first
+   row. Rounded corners are worth more than a sticky header on pages this short. */
+thead th {
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-2);
+  vertical-align: middle;
+  /* Every value here is short (a number, a timestamp, a pill). Letting "23 Jul 2026,
+     14:02" wrap onto three lines on a narrow screen makes rows wildly uneven. */
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--surface-2); }
+
+tbody td strong { color: var(--ink); font-weight: 600; }
+
 td.num, th.num { text-align: right; }
-.cell-bad  { color: var(--bad);  font-weight: 600; }
-.cell-good { color: var(--good); font-weight: 600; }
+
+.cell-bad   { color: var(--bad);   font-weight: 650; }
+.cell-good  { color: var(--good);  font-weight: 650; }
 .muted-text { color: var(--muted); }
-.empty { padding: 24px; text-align: center; color: var(--muted); }
-.count { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-a { color: var(--accent); }
+
+.empty {
+  padding: 44px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  /* Overrides the nowrap above — this one IS a sentence and must wrap. */
+  white-space: normal;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.count strong { color: var(--ink); font-weight: 650; }
+
+/* --------------------------------------------------------------------- pill */
 
 .pill {
   display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .03em;
+  border: 1px solid transparent;
 }
-.pill.bad   { background: #fdecea; color: var(--bad); }
-.pill.good  { background: #e8f5e9; color: var(--good); }
-.pill.muted { background: #eef0f3; color: var(--muted); }
+.pill.bad   { background: var(--bad-sn);  color: var(--bad);   border-color: #fecdc9; }
+.pill.good  { background: var(--good-sn); color: var(--good);  border-color: #abefc6; }
+.pill.muted { background: #f2f4f7;        color: var(--ink-2); border-color: var(--line); }
 
-/* ------------------------------------------------------------------ login */
+/* -------------------------------------------------------------------- login */
 
-.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  /* Very soft wash so the card has something to sit on. */
+  background:
+    radial-gradient(1000px 500px at 50% -8%, #eaf0fb 0%, transparent 62%),
+    var(--bg);
+}
+
 .login-card {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 28px;
-  width: 320px;
+  border-radius: 14px;
+  padding: 30px;
+  width: 100%;
+  max-width: 352px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
+  box-shadow: var(--shadow-lg);
 }
-.login-card label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+.login-card .brand { font-size: 17px; margin-bottom: 4px; }
+
+.login-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .login-card input {
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
 }
+.login-card button { margin-top: 4px; padding: 11px; }
+
 .error {
-  background: #fdecea;
+  background: var(--bad-sn);
   color: var(--bad);
-  padding: 9px 11px;
-  border-radius: 6px;
+  border: 1px solid #fecdc9;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
+  line-height: 1.45;
 }
+
+/* ------------------------------------------------------------------- footer */
 
 .foot {
-  max-width: 1100px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 20px 24px 40px;
+  padding: 22px 28px 44px;
   color: var(--muted);
   font-size: 12px;
+  line-height: 1.6;
 }
 
-/* Tables scroll rather than breaking the page on a phone. */
-@media (max-width: 700px) {
-  main { padding: 16px; }
-  table { display: block; overflow-x: auto; white-space: nowrap; }
+/* --------------------------------------------------------------- responsive */
+
+@media (max-width: 720px) {
+  .topbar { height: auto; padding: 10px 16px; gap: 12px; flex-wrap: wrap; }
+  .topbar .user { width: 100%; margin-left: 0; order: 3; }
+  main { padding: 20px 16px 8px; }
+  h1 { font-size: 21px; }
+  .foot { padding: 20px 16px 36px; }
+
+  /* Wide tables scroll inside their own box instead of blowing out the page. */
+  table { display: block; overflow-x: auto; }
 }
+
+/* ---------------------------------------------------------------- dark mode */
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14171a;
-    --card: #1c2024;
-    --ink: #e8eaed;
-    --muted: #9aa3ad;
-    --line: #2c3238;
-    --accent: #7db3f0;
-    --bad: #ef5350;
-    --good: #66bb6a;
+    --bg:        #0d1117;
+    --surface:   #151b23;
+    --surface-2: #1a212a;
+    --line:      #262e38;
+    --line-soft: #1f262f;
+
+    --ink:       #e8edf3;
+    --ink-2:     #b3bdc9;
+    --muted:     #7d8896;
+
+    --accent:    #6c9eff;
+    --accent-sn: #16233a;
+
+    --bad:       #f97066;
+    --bad-sn:    #2a1615;
+    --good:      #4ade80;
+    --good-sn:   #10241a;
+
+    --shadow:    0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.2);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.4);
   }
-  th { background: #21262b; }
-  .pill.bad   { background: #3a1f1f; }
-  .pill.good  { background: #1e3320; }
-  .pill.muted { background: #262b30; }
-  .error      { background: #3a1f1f; }
+
+  .pill.bad   { border-color: #5c2a26; }
+  .pill.good  { border-color: #1e4430; }
+  .pill.muted { background: #1f262f; }
+  .error      { border-color: #5c2a26; }
+
+  .filters input:hover, .filters select:hover { border-color: #38414d; }
+  button:hover  { background: #5b8ef5; }
+  button:active { background: #4a7de4; }
+
+  .login-page {
+    background:
+      radial-gradient(1000px 500px at 50% -8%, #14203a 0%, transparent 62%),
+      var(--bg);
+  }
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
