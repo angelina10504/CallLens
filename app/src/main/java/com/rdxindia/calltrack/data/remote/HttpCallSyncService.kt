@@ -182,6 +182,7 @@ private fun CallRecord.toJson(): JSONObject = JSONObject().apply {
     // an absent key becomes NULL server-side, and the PHP already handles that.
     put("number", number ?: JSONObject.NULL)
     put("normalizedNumber", normalizedNumber ?: JSONObject.NULL)
+    put("cachedName", cachedName ?: JSONObject.NULL)
     put("type", type.name)
     put("timestamp", timestamp)
     put("durationSec", durationSec)

@@ -25,7 +25,11 @@ import androidx.room.TypeConverters
  */
 @Database(
     entities = [CallRecordEntity::class],
-    version = 1,
+    // v2: added CallRecordEntity.cachedName. With fallbackToDestructiveMigration below,
+    // bumping this simply drops and rebuilds the local DB on first launch of the new
+    // build — acceptable because the call log is re-read from the device anyway, so no
+    // real data is lost, only the local cache.
+    version = 2,
     // Writes a JSON snapshot of the schema to app/schemas on every build (the path is
     // set by the `ksp { arg("room.schemaLocation", ...) }` block in build.gradle.kts).
     // Commit those files: they are what lets you write and test migrations later.

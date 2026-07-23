@@ -19,7 +19,7 @@ $rows = [];
 if ($number !== '') {
     $conn = getDbConnection();
     $stmt = $conn->prepare("
-        SELECT staff_id, call_log_id, number, normalized_number, type,
+        SELECT staff_id, call_log_id, number, normalized_number, cached_name, type,
                call_timestamp, duration_sec, sim_subscription_id, returned
         FROM call_records
         WHERE normalized_number = ?
@@ -33,7 +33,15 @@ if ($number !== '') {
     $conn->close();
 }
 
-render_header($number !== '' ? $number : 'Number history', 'open_calls.php', false);
+// Any name the office has ever had for this number, for the page title. Rows are
+// newest-first, so scan for the first non-empty one.
+$knownName = null;
+foreach ($rows as $r) {
+    if (!empty($r['cached_name'])) { $knownName = $r['cached_name']; break; }
+}
+$pageTitle = $number === '' ? 'Number history' : ($knownName ? "$knownName · $number" : $number);
+
+render_header($pageTitle, 'open_calls.php', false);
 ?>
 
 <form class="filters" method="get">

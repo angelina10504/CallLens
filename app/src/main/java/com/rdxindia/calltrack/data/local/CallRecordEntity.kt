@@ -48,6 +48,9 @@ data class CallRecordEntity(
     val number: String?,
     val normalizedNumber: String?,
 
+    /** Dialer's cached caller name; see CallRecord.cachedName. Display-only. */
+    val cachedName: String?,
+
     /**
      * Stored as the enum's *name* ("MISSED") by CallTypeConverters, not its ordinal.
      * Ordinals would silently corrupt every existing row the moment someone reorders
@@ -83,6 +86,7 @@ fun CallRecordEntity.toDomain(): CallRecord = CallRecord(
     id = id,
     number = number,
     normalizedNumber = normalizedNumber,
+    cachedName = cachedName,
     type = type,
     timestamp = timestamp,
     durationSec = durationSec,
@@ -102,6 +106,7 @@ fun CallRecord.toEntity(syncedAt: Long? = null): CallRecordEntity = CallRecordEn
     id = id,
     number = number,
     normalizedNumber = normalizedNumber,
+    cachedName = cachedName,
     type = type,
     timestamp = timestamp,
     durationSec = durationSec,

@@ -57,7 +57,10 @@ class CallLogReader(private val context: Context) {
         // Which SIM handled the call on a dual-SIM handset. Officially a "phone account"
         // id; in practice most OEMs put the telephony subscription id here, but a few
         // put an ICCID or a vendor-specific string — so we keep it as text.
-        CallLog.Calls.PHONE_ACCOUNT_ID
+        CallLog.Calls.PHONE_ACCOUNT_ID,
+        // The caller's name the dialer had cached at call time. Populated for saved
+        // contacts; usually null for unsaved numbers (see CallRecord.cachedName).
+        CallLog.Calls.CACHED_NAME
     )
 
     /**
@@ -141,6 +144,7 @@ class CallLogReader(private val context: Context) {
         val idxDuration = cursor.getColumnIndex(CallLog.Calls.DURATION)
         val idxPresentation = cursor.getColumnIndex(CallLog.Calls.NUMBER_PRESENTATION)
         val idxAccount = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
+        val idxCachedName = cursor.getColumnIndex(CallLog.Calls.CACHED_NAME)
 
         // KOTLIN NOTE — `buildList { }` creates a list you can `add()` to inside the
         // block, and hands back a read-only List afterwards. Saves declaring a
@@ -149,7 +153,8 @@ class CallLogReader(private val context: Context) {
             while (cursor.moveToNext()) {
                 val record = readRow(
                     cursor, staffId,
-                    idxId, idxNumber, idxType, idxDate, idxDuration, idxPresentation, idxAccount
+                    idxId, idxNumber, idxType, idxDate, idxDuration, idxPresentation,
+                    idxAccount, idxCachedName
                 )
                 if (record != null) add(record)
             }
@@ -166,7 +171,8 @@ class CallLogReader(private val context: Context) {
         idxDate: Int,
         idxDuration: Int,
         idxPresentation: Int,
-        idxAccount: Int
+        idxAccount: Int,
+        idxCachedName: Int
     ): CallRecord? {
         // Without an id and a timestamp we cannot de-duplicate or order the record,
         // so it is worthless to us.
@@ -203,6 +209,15 @@ class CallLogReader(private val context: Context) {
             durationSec = if (idxDuration >= 0) cursor.getLong(idxDuration) else 0L,
             simSubscriptionId = if (idxAccount >= 0) {
                 cursor.getString(idxAccount)?.takeIf { it.isNotBlank() }
+            } else {
+                null
+            },
+            // The dialer's cached name. Present for saved contacts; usually null
+            // otherwise. Withheld callers never have one, so only read it when the
+            // number itself was allowed — a stray label on a private caller would be
+            // misleading in the audit.
+            cachedName = if (idxCachedName >= 0 && rawNumber != null) {
+                cursor.getString(idxCachedName)?.takeIf { it.isNotBlank() }
             } else {
                 null
             },

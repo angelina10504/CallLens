@@ -54,6 +54,20 @@ data class CallRecord(
      */
     val normalizedNumber: String?,
 
+    /**
+     * The caller's name as the phone had it at call time (CallLog.Calls.CACHED_NAME).
+     *
+     * Reliable ONLY for numbers saved in the phone's contacts — for those it is the
+     * contact name. For unsaved numbers it is usually null: the name shown on screen by
+     * "Caller ID & Spam" is painted live by the dialer and, on stock Android, is NOT
+     * written into the call log. A few OEM dialers with built-in caller ID do persist
+     * it here, which is exactly what we are capturing this field to find out empirically.
+     *
+     * Never used for matching — CallMatcher only trusts normalizedNumber. This is a
+     * display label, nothing more.
+     */
+    val cachedName: String?,
+
     val type: CallType,
 
     /** Call start time, epoch millis (CallLog.Calls.DATE). */

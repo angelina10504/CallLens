@@ -18,6 +18,7 @@
  *         "callLogId": 1234,
  *         "number": "+91 98765 43210",
  *         "normalizedNumber": "+919876543210",
+ *         "cachedName": "Modi Kamleshkumar",   // null when the number is unsaved
  *         "type": "MISSED",
  *         "timestamp": 1753100000000,
  *         "durationSec": 0,
@@ -120,12 +121,16 @@ $syncedCallLogIds = [];
  */
 $stmt = $conn->prepare("
     INSERT INTO call_records
-        (staff_id, call_log_id, number, normalized_number, type,
+        (staff_id, call_log_id, number, normalized_number, cached_name, type,
          call_timestamp, duration_sec, sim_subscription_id, returned, uploaded_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON DUPLICATE KEY UPDATE
         number              = VALUES(number),
         normalized_number   = VALUES(normalized_number),
+        -- Only overwrite the stored name when the device actually sent one. A later
+        -- sync of the same call from a phone that has since lost the contact would
+        -- otherwise blank out a name we already captured. COALESCE keeps the old value.
+        cached_name         = COALESCE(VALUES(cached_name), cached_name),
         type                = VALUES(type),
         call_timestamp      = VALUES(call_timestamp),
         duration_sec        = VALUES(duration_sec),
@@ -173,6 +178,8 @@ foreach ($calls as $index => $call) {
     $number     = (isset($call['number']) && $call['number'] !== '') ? (string)$call['number'] : null;
     $normalized = (isset($call['normalizedNumber']) && $call['normalizedNumber'] !== '')
         ? (string)$call['normalizedNumber'] : null;
+    $cachedName = (isset($call['cachedName']) && $call['cachedName'] !== '')
+        ? (string)$call['cachedName'] : null;
     $simSubId   = (isset($call['simSubscriptionId']) && $call['simSubscriptionId'] !== '')
         ? (string)$call['simSubscriptionId'] : null;
 
@@ -188,18 +195,19 @@ foreach ($calls as $index => $call) {
         continue;
     }
 
-    // Type string, 10 chars for 10 placeholders:
-    // s=staff_id, i=call_log_id, s=number, s=normalized_number, s=type,
+    // Type string, 11 chars for 11 placeholders:
+    // s=staff_id, i=call_log_id, s=number, s=normalized_number, s=cached_name, s=type,
     // i=call_timestamp, i=duration_sec, s=sim_subscription_id, i=returned, i=uploaded_at
     //
     // 'i' handles BIGINT correctly on 64-bit PHP, which matters: millisecond
     // timestamps are ~1.7e12 and would overflow a 32-bit int.
     $stmt->bind_param(
-        "sisssiisii",
+        "sissssiisii",
         $staffId,
         $callLogId,
         $number,
         $normalized,
+        $cachedName,
         $type,
         $timestamp,
         $durationSec,

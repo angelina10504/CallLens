@@ -72,9 +72,10 @@ fun CallRecordRow(
         },
         headlineContent = {
             Text(
-                // Falls back to the raw number, then to "Private / withheld", so a row
-                // is never blank even when the caller hid their number.
-                text = PhoneNumberNormalizer.displayName(record.normalizedNumber, record.number),
+                // Prefer the cached contact name; fall back to the number, then to
+                // "Private / withheld", so a row is never blank.
+                text = record.cachedName
+                    ?: PhoneNumberNormalizer.displayName(record.normalizedNumber, record.number),
                 style = MaterialTheme.typography.bodyLarge
             )
         },
@@ -83,6 +84,13 @@ fun CallRecordRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // When we showed a name above, put the number here so both are visible.
+                if (record.cachedName != null) {
+                    Text(
+                        text = PhoneNumberNormalizer.displayName(record.normalizedNumber, record.number),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 Text(
                     text = formatCallTime(record.timestamp),
                     style = MaterialTheme.typography.bodySmall

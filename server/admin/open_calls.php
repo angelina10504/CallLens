@@ -21,7 +21,7 @@ $conn = getDbConnection();
 // The staff filter is optional, so the SQL and the bind types are built to match.
 // Note the filter is still a bound parameter — never concatenated into the query.
 $sql = "
-    SELECT staff_id, call_log_id, number, normalized_number,
+    SELECT staff_id, call_log_id, number, normalized_number, cached_name,
            type, call_timestamp, sim_subscription_id
     FROM call_records
     WHERE type IN ('MISSED','REJECTED')
@@ -96,10 +96,19 @@ render_header('Open calls', 'open_calls.php');
     <?php
       // A withheld caller has no number at all. Say so rather than showing a blank
       // cell — these are the ones the office has to chase by other means.
-      $display = $r['normalized_number'] ?: ($r['number'] ?: 'Private / withheld');
+      $number = $r['normalized_number'] ?: ($r['number'] ?: 'Private / withheld');
+      // Prefer the saved contact name; the number then becomes the secondary line.
+      $name   = $r['cached_name'] ?: null;
     ?>
     <tr>
-      <td><strong><?= e($display) ?></strong></td>
+      <td>
+        <?php if ($name): ?>
+          <strong><?= e($name) ?></strong><br>
+          <span class="muted-text" style="font-size:12px"><?= e($number) ?></span>
+        <?php else: ?>
+          <strong><?= e($number) ?></strong>
+        <?php endif; ?>
+      </td>
       <td><?= e($r['staff_id']) ?></td>
       <td><?= type_badge($r['type'], false) ?></td>
       <td><?= e(fmt_time((int)$r['call_timestamp'])) ?></td>

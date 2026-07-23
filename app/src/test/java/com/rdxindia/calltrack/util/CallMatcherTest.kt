@@ -43,6 +43,7 @@ class CallMatcherTest {
         id = id,
         number = number,
         normalizedNumber = number,
+        cachedName = null,
         type = type,
         timestamp = atMillis,
         durationSec = durationSec,
